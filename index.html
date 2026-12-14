@@ -204,9 +204,10 @@ button{cursor:pointer}
 </div>
 <div class="toast" id="toast" hidden></div>
 
+<script>window.onerror=function(m,u,l){var d=document.createElement("div");d.style.cssText="position:fixed;left:0;right:0;bottom:0;background:#000;color:#fff;padding:12px;font:14px sans-serif;z-index:99";d.textContent="Erreur : "+m+" (ligne "+l+")";document.body.appendChild(d)};</script>
 <script>
-{
-const R=[
+/* ===== RECETTES : modifier ici ===== */
+var R=[
 {id:"sauce-champignons",t:"Sauce aux champignons",s:"Au Thermomix, pour la viande rouge",c:"Sauces",k:"sauce",col:"#7a4a2e",b:4,m:20,tg:["Thermomix","Rapide"],
 i:"Onctueuse et veloutée, avec une légère mâche. Parfaite avec des steaks, une entrecôte, une bavette ou un faux-filet.",
 ing:["{300} g de champignons bruns (ou blancs), coupés en 4","{1} échalote (ou ½ petit oignon)","{1} gousse d’ail","{20} g de beurre + 1 filet d’huile neutre (ou d’olive)","{150} g de bouillon de bœuf (ou {100} g de vin rouge + {50} g de bouillon)","{1} c. à café de moutarde (forte ou à l’ancienne)","{80-100} g de crème fraîche épaisse (ou crème liquide entière)","{1} c. à café de maïzena (facultatif, pour épaissir sans trop de crème)","Sel, poivre du moulin, un peu de thym ou de persil"],
@@ -304,140 +305,344 @@ ing:["{3} œufs","{200} g de lait demi-écrémé","{0.5} sachet de levure chimiq
 st:["Œufs et lait|Mettez les œufs et le lait dans le bol : 15 sec / vitesse 3.","Pâte|Ajoutez la levure, la farine, le sucre, l’huile et le sel : 30 sec / vitesse 5.","Cuire|Faites chauffer un peu de beurre dans une poêle. Quand il frémit, versez une bonne louche de pâte. Retournez le pancake quand de petites bulles apparaissent sur toute la surface, puis laissez cuire 1 à 2 minutes de l’autre côté."],
 ex:[["À l’américaine",["Empilez les pancakes au fur et à mesure avec une fine couche de beurre mou entre chacun, et arrosez de sirop d’érable."]]]}
 ];
+</script>
+<script>
+function _toConsumableArray(t) { var m = _iterableToArray(t); return m === t ? _arrayLikeToArray(t) : m || _unsupportedIterableToArray(t) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
+function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { var l, n, i, a, u = [], o = !0, f = !1; try { if (i = (e = e.call(r)).next, 0 === t) { if (Object(e) !== e) return; o = !1; } else for (; !(o = (l = i.call(e)).done) && (u.push(l.value), u.length !== t); o = !0); } catch (r) { f = !0, n = r; } finally { try { if (!o && null != e.return && (a = e.return(), Object(a) !== a)) return; } finally { if (f) throw n; } } return u; } }
+(function () {
+  "use strict";
 
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const load=(k,d)=>{try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let favs=load("lc-favs",[]),filt="Toutes",cur=null,n=0,step=0,flat=[];
-
-const dish=k=>{
- const sh='<ellipse cx="60" cy="70" rx="50" ry="6" fill="#000" opacity=".18"/>';
- if(k==="gratin")return`<svg viewBox="0 0 120 80">${sh}<rect x="4" y="34" width="14" height="10" rx="5" fill="#fff" opacity=".85"/><rect x="102" y="34" width="14" height="10" rx="5" fill="#fff" opacity=".85"/><path d="M12 30h96v20c0 10-8 18-18 18H30c-10 0-18-8-18-18z" fill="#fff"/><path d="M12 30h96v8H12z" fill="#000" opacity=".08"/><ellipse cx="60" cy="30" rx="48" ry="8" fill="#f2b632"/><circle cx="40" cy="29" r="4" fill="#c97a12"/><circle cx="62" cy="31" r="3" fill="#c97a12"/><circle cx="80" cy="28" r="4" fill="#c97a12"/></svg>`;
- if(k==="pot")return`<svg viewBox="0 0 120 80"><path d="M46 18c-5-6 5-9 0-15M60 15c-5-6 5-9 0-15M74 18c-5-6 5-9 0-15" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>${sh}<rect x="6" y="38" width="16" height="8" rx="4" fill="#1f1714"/><rect x="98" y="38" width="16" height="8" rx="4" fill="#1f1714"/><path d="M18 34h84v20c0 9-7 16-16 16H34c-9 0-16-7-16-16z" fill="#fff"/><path d="M18 34h28v36H34c-9 0-16-7-16-16z" fill="#000" opacity=".08"/><path d="M14 30c0-4 3-6 6-6h80c3 0 6 2 6 6v4H14z" fill="#fff"/><rect x="52" y="18" width="16" height="7" rx="3.5" fill="#1f1714"/></svg>`;
- if(k==="pan")return`<svg viewBox="0 0 120 80">${sh}<rect x="82" y="36" width="36" height="8" rx="4" fill="#1f1714"/><ellipse cx="50" cy="44" rx="44" ry="20" fill="#1f1714"/><ellipse cx="50" cy="41" rx="38" ry="15" fill="#f6e3b4"/><rect x="28" y="34" width="14" height="10" rx="3" fill="#e9b25a"/><rect x="48" y="40" width="14" height="10" rx="3" fill="#e9b25a"/><rect x="60" y="30" width="12" height="9" rx="3" fill="#e9b25a"/><circle cx="38" cy="48" r="2.5" fill="#3d8b4c"/><circle cx="70" cy="45" r="2.5" fill="#3d8b4c"/></svg>`;
- if(k==="pasta")return`<svg viewBox="0 0 120 80">${sh}<ellipse cx="60" cy="50" rx="52" ry="18" fill="#fff"/><ellipse cx="60" cy="48" rx="40" ry="12" fill="#000" opacity=".06"/><path d="M30 46c10-10 20 8 30-2s20 8 30-2M34 52c10-8 18 6 28-2s18 6 26-2" fill="none" stroke="#f2cf72" stroke-width="5" stroke-linecap="round"/><ellipse cx="60" cy="42" rx="18" ry="8" fill="#a8341c"/><circle cx="54" cy="40" r="2" fill="#f2f2f2"/><circle cx="64" cy="42" r="2" fill="#f2f2f2"/></svg>`;
- if(k==="cake")return`<svg viewBox="0 0 120 80">${sh}<ellipse cx="60" cy="66" rx="48" ry="7" fill="#fff"/><path d="M22 34h76v26c0 4-17 7-38 7s-38-3-38-7z" fill="#3a1f14"/><path d="M22 34h22v32c-13-1-22-3-22-6z" fill="#000" opacity=".15"/><ellipse cx="60" cy="34" rx="38" ry="8" fill="#5c3120"/><path d="M30 34c6 6 10-2 16 4s10-4 16 2 10-4 16 2 8-2 12-4" fill="none" stroke="#2a150d" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="30" r="3" fill="#fff"/></svg>`;
- if(k==="cookie")return`<svg viewBox="0 0 120 80">${sh}<circle cx="44" cy="44" r="26" fill="#e8b874"/><circle cx="80" cy="40" r="22" fill="#f0c587"/><circle cx="36" cy="38" r="4" fill="#3a1f14"/><circle cx="50" cy="52" r="4" fill="#3a1f14"/><circle cx="46" cy="32" r="3" fill="#3a1f14"/><circle cx="76" cy="34" r="3.5" fill="#3a1f14"/><circle cx="86" cy="46" r="3.5" fill="#3a1f14"/><circle cx="30" cy="52" r="3" fill="#3a1f14"/></svg>`;
- if(k==="crepe")return`<svg viewBox="0 0 120 80">${sh}<ellipse cx="60" cy="66" rx="46" ry="7" fill="#fff"/><ellipse cx="60" cy="58" rx="36" ry="8" fill="#e9b25a"/><ellipse cx="60" cy="52" rx="36" ry="8" fill="#f2c875"/><ellipse cx="60" cy="46" rx="36" ry="8" fill="#e9b25a"/><ellipse cx="60" cy="40" rx="36" ry="8" fill="#f6d48c"/><path d="M48 38c6 4 18 4 24 0l-4 12c-6 2-12 2-16 0z" fill="#8a3b12"/><rect x="54" y="28" width="12" height="9" rx="2" fill="#fff6d6"/></svg>`;
- if(k==="dough")return`<svg viewBox="0 0 120 80">${sh}<ellipse cx="46" cy="50" rx="30" ry="18" fill="#f6e6c4"/><ellipse cx="40" cy="44" rx="16" ry="7" fill="#fff" opacity=".6"/><rect x="58" y="22" width="54" height="12" rx="6" fill="#d9a35c" transform="rotate(-20 85 28)"/><rect x="52" y="34" width="12" height="7" rx="3.5" fill="#a86f2e" transform="rotate(-20 58 37)"/><rect x="106" y="14" width="12" height="7" rx="3.5" fill="#a86f2e" transform="rotate(-20 112 17)"/></svg>`;
- if(k==="roll")return`<svg viewBox="0 0 120 80">${sh}<circle cx="60" cy="42" r="28" fill="#e4a854"/><path d="M60 42m-4 0a4 4 0 1 1 8 0a9 9 0 1 1-18 0a14 14 0 1 1 28 0a19 19 0 1 1-38 0a23 23 0 0 1 3-11" fill="none" stroke="#fff2cf" stroke-width="5" stroke-linecap="round"/></svg>`;
- return`<svg viewBox="0 0 120 80">${sh}<path d="M20 36c0 18 16 30 40 30s40-12 40-30z" fill="#fff"/><path d="M20 36c0 18 16 30 40 30V36z" fill="#000" opacity=".08"/><ellipse cx="60" cy="36" rx="40" ry="8" fill="#8a5432"/><circle cx="46" cy="35" r="5" fill="#c9a07a"/><circle cx="66" cy="37" r="4" fill="#c9a07a"/><path d="M84 32l24-22" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`;
-};
-
-const fmt=x=>{
- let r;
- if(x>=50)r=Math.round(x/5)*5;else if(x>=10)r=Math.round(x);else r=Math.round(x*10)/10;
- const f=r%1;
- if(r<10&&Math.abs(f-.5)<.01)return(Math.floor(r)?Math.floor(r)+" ":"")+"½";
- return String(r).replace(".",",");
-};
-const sc=(s,k)=>s.replace(/\{([\d.]+)(?:-([\d.]+))?\}/g,(_,a,b)=>b?fmt(a*k)+" à "+fmt(b*k):fmt(a*k));
-const plain=s=>sc(s,1);
-const dur=m=>m>=60?Math.floor(m/60)+" h "+String(m%60).padStart(2,"0"):m+" min";
-const tm=x=>x.mt||(x.m?dur(x.m):"");
-const un=x=>x.u||"pers.";
-
-const cats=["Toutes","Rapide","Favoris","Recette de famille","Sauces","Soupes","Pâtes","Au four","Poêlées","Mijotés","Bases","Desserts","Goûter","Thermomix"];
-$("#chips").innerHTML=cats.map(c=>`<button class="chip" type="button" data-c="${c}" aria-pressed="${c===filt}">${c}</button>`).join("");
-
-function list(){
- const q=$("#q").value.trim().toLowerCase();
- const r=R.filter(x=>{
-  const okc=filt==="Toutes"||x.c===filt||x.tg.includes(filt)||(filt==="Favoris"&&favs.includes(x.id))||(filt==="Rapide"&&x.m<=30);
-  const hay=(x.t+" "+x.s+" "+x.c+" "+x.tg.join(" ")+" "+x.ing.join(" ")).toLowerCase();
-  return okc&&(!q||hay.includes(q));
- });
- $("#grid").innerHTML=r.map(x=>`<button class="rc" type="button" data-id="${x.id}"><div class="pic" style="background:${x.col}">${dish(x.k)}${favs.includes(x.id)?'<span class="fav" aria-label="Favori">★</span>':""}</div><div class="txt"><h3>${esc(x.t)}</h3><div class="sub">${esc(x.s)}</div><div class="meta">${tm(x)?`<span><b>${tm(x)}</b></span>`:""}${x.b?`<span><b>${x.b}</b> ${un(x)}</span>`:""}${x.tg.map(t=>`<span class="tag">${t}</span>`).join("")}</div></div></button>`).join("");
- $("#empty").hidden=r.length>0;
-}
-
-function show(){
- const id=location.hash.replace(/^#r-/,"");
- cur=R.find(x=>"#r-"+x.id===location.hash);
- $("#home").hidden=$("#home-head").hidden=!!cur;
- $("#recipe").hidden=!cur;
- if(!cur){list();return}
- n=cur.b;
- $("#rhead").style.background=cur.col;
- $("#rt").textContent=cur.t;$("#rs").textContent=cur.s;$("#ri").textContent=cur.i;
- $("#rm").innerHTML=(tm(cur)?`<span><b>${tm(cur)}</b>${cur.mt?"":" en tout"}</span>`:"")+`<span>${cur.c}</span>`+cur.tg.map(t=>`<span>${t}</span>`).join("");
- $("#unit").textContent=un(cur);
- $("#src").textContent=cur.src?"Source : "+cur.src:"";
- $("#rpic").innerHTML=dish(cur.k);
- favBtn();
- $("#serv").hidden=!cur.b;
- $("#inote").textContent=(cur.b||cur.ing.some(x=>x.includes("{")))?"Touchez un ingrédient pour le cocher.":"Ingrédients clés, à doser selon la taille de la tablée. Touchez pour cocher.";
- ings();
- $("#steps").innerHTML=cur.st.map(s=>s.startsWith("# ")?`<li class="g">${esc(s.slice(2))}</li>`:`<li class="s"><button type="button"><span><b>${esc(s.split("|")[0])}</b>${esc(s.split("|")[1])}</span></button></li>`).join("");
- $("#ex").innerHTML=cur.ex.map(([h,l])=>`<div><h3>${esc(h)}</h3><ul>${l.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`).join("");
- $("#exb").hidden=!cur.ex.length;
- document.title=cur.t+" · Les recettes de la famille";
- scrollTo(0,0);
-}
-function ings(){
- const k=cur.b?n/cur.b:1;
- $("#n").textContent=n;
- $("#ing").innerHTML=cur.ing.map(s=>s.startsWith("# ")?`<li class="g">${esc(s.slice(2))}</li>`:`<li><button type="button">${esc(cur.b?sc(s,k):plain(s))}</button></li>`).join("");
-}
-function favBtn(){$("#fav").textContent=favs.includes(cur.id)?"★ Dans nos favoris":"☆ Ajouter aux favoris"}
-function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2200)}
-
-/* mode cuisine */
-let tLeft=0,tId=null,ac=null;
-function beep(){try{if(!ac)return;[0,.35,.7].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.25)})}catch(e){}}
-function stopT(){clearInterval(tId);tId=null}
-function rStep(){
- const [h,p]=flat[step].split("|");
- $("#cmt").textContent=cur.t;
- $("#cmk").textContent=`Étape ${step+1} sur ${flat.length}`;
- $("#cmh").textContent=h;$("#cmp").textContent=p;
- $("#pv").disabled=step===0;
- $("#nx").textContent=step===flat.length-1?"Terminé":"Suivant →";
- stopT();
- const m=p.match(/(\d+)(?:\s*à\s*(\d+))?\s*min/);
- $("#tm").innerHTML=m?`<button type="button" id="tgo" data-m="${m[2]||m[1]}">Minuteur ${m[2]||m[1]} min</button><output id="tout"></output>`:"";
-}
-function openCook(){flat=cur.st.filter(s=>!s.startsWith("# "));step=0;$("#cm").hidden=false;document.body.style.overflow="hidden";rStep();$("#nx").focus()}
-function closeCook(){stopT();$("#cm").hidden=true;document.body.style.overflow=""}
-
-document.addEventListener("click",e=>{
- const t=e.target;
- const ch=t.closest(".chip");if(ch){filt=ch.dataset.c;document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b===ch));list();return}
- const rc=t.closest(".rc");if(rc){location.hash="r-"+rc.dataset.id;return}
- const ib=t.closest("#ing button, #steps button");if(ib){ib.classList.toggle("on");return}
- if(t.id==="minus"&&n>1){n--;ings()}
- if(t.id==="plus"&&n<20){n++;ings()}
- if(t.id==="fav"){favs=favs.includes(cur.id)?favs.filter(x=>x!==cur.id):[...favs,cur.id];save("lc-favs",favs);favBtn()}
- if(t.id==="copy"){
-  const k=cur.b?n/cur.b:1;
-  const txt=cur.t+(cur.b?` (${n} ${un(cur)})`:"")+"\n"+cur.ing.filter(s=>!s.startsWith("# ")).map(s=>"- "+(cur.b?sc(s,k):plain(s))).join("\n");
-  const ok=()=>toast("Liste copiée, prête à coller");
-  const old=()=>{try{const ta=document.createElement("textarea");ta.value=txt;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.top="0";ta.style.opacity="0";document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);const r=document.execCommand("copy");document.body.removeChild(ta);r?ok():toast("Copie impossible sur cet appareil")}catch(err){toast("Copie impossible sur cet appareil")}};
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,old);else old();
- }
- if(t.id==="cook")openCook();
- if(t.id==="cmx")closeCook();
- if(t.id==="pv"&&step>0){step--;rStep()}
- if(t.id==="nx"){if(step<flat.length-1){step++;rStep()}else closeCook()}
- if(t.id==="tgo"){
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(err){}
-  if(tId){stopT();t.textContent=`Minuteur ${t.dataset.m} min`;return}
-  tLeft=t.dataset.m*60;const o=$("#tout");o.classList.remove("end");
-  const tick=()=>{o.textContent=Math.floor(tLeft/60)+":"+String(tLeft%60).padStart(2,"0");if(tLeft<=0){stopT();o.textContent="C’est prêt !";o.classList.add("end");t.textContent="Relancer";beep();return}tLeft--};
-  tick();tId=setInterval(tick,1000);t.textContent="Arrêter";
- }
-});
-document.addEventListener("keydown",e=>{
- if($("#cm").hidden)return;
- if(e.key==="Escape")closeCook();
- if(e.key==="ArrowRight"&&step<flat.length-1){step++;rStep()}
- if(e.key==="ArrowLeft"&&step>0){step--;rStep()}
-});
-$("#q").addEventListener("input",list);
-addEventListener("hashchange",show);
-show();
-}
+  var $ = function $(s) {
+    return document.querySelector(s);
+  };
+  var esc = function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c];
+    });
+  };
+  var load = function load(k, d) {
+    try {
+      var v = JSON.parse(localStorage.getItem(k));
+      return v == null ? d : v;
+    } catch (e) {
+      return d;
+    }
+  };
+  var save = function save(k, v) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch (e) {}
+  };
+  var favs = load("lc-favs", []),
+    filt = "Toutes",
+    cur = null,
+    n = 0,
+    step = 0,
+    flat = [];
+  var dish = function dish(k) {
+    var sh = '<ellipse cx="60" cy="70" rx="50" ry="6" fill="#000" opacity=".18"/>';
+    if (k === "gratin") return `<svg viewBox="0 0 120 80">${sh}<rect x="4" y="34" width="14" height="10" rx="5" fill="#fff" opacity=".85"/><rect x="102" y="34" width="14" height="10" rx="5" fill="#fff" opacity=".85"/><path d="M12 30h96v20c0 10-8 18-18 18H30c-10 0-18-8-18-18z" fill="#fff"/><path d="M12 30h96v8H12z" fill="#000" opacity=".08"/><ellipse cx="60" cy="30" rx="48" ry="8" fill="#f2b632"/><circle cx="40" cy="29" r="4" fill="#c97a12"/><circle cx="62" cy="31" r="3" fill="#c97a12"/><circle cx="80" cy="28" r="4" fill="#c97a12"/></svg>`;
+    if (k === "pot") return `<svg viewBox="0 0 120 80"><path d="M46 18c-5-6 5-9 0-15M60 15c-5-6 5-9 0-15M74 18c-5-6 5-9 0-15" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>${sh}<rect x="6" y="38" width="16" height="8" rx="4" fill="#1f1714"/><rect x="98" y="38" width="16" height="8" rx="4" fill="#1f1714"/><path d="M18 34h84v20c0 9-7 16-16 16H34c-9 0-16-7-16-16z" fill="#fff"/><path d="M18 34h28v36H34c-9 0-16-7-16-16z" fill="#000" opacity=".08"/><path d="M14 30c0-4 3-6 6-6h80c3 0 6 2 6 6v4H14z" fill="#fff"/><rect x="52" y="18" width="16" height="7" rx="3.5" fill="#1f1714"/></svg>`;
+    if (k === "pan") return `<svg viewBox="0 0 120 80">${sh}<rect x="82" y="36" width="36" height="8" rx="4" fill="#1f1714"/><ellipse cx="50" cy="44" rx="44" ry="20" fill="#1f1714"/><ellipse cx="50" cy="41" rx="38" ry="15" fill="#f6e3b4"/><rect x="28" y="34" width="14" height="10" rx="3" fill="#e9b25a"/><rect x="48" y="40" width="14" height="10" rx="3" fill="#e9b25a"/><rect x="60" y="30" width="12" height="9" rx="3" fill="#e9b25a"/><circle cx="38" cy="48" r="2.5" fill="#3d8b4c"/><circle cx="70" cy="45" r="2.5" fill="#3d8b4c"/></svg>`;
+    if (k === "pasta") return `<svg viewBox="0 0 120 80">${sh}<ellipse cx="60" cy="50" rx="52" ry="18" fill="#fff"/><ellipse cx="60" cy="48" rx="40" ry="12" fill="#000" opacity=".06"/><path d="M30 46c10-10 20 8 30-2s20 8 30-2M34 52c10-8 18 6 28-2s18 6 26-2" fill="none" stroke="#f2cf72" stroke-width="5" stroke-linecap="round"/><ellipse cx="60" cy="42" rx="18" ry="8" fill="#a8341c"/><circle cx="54" cy="40" r="2" fill="#f2f2f2"/><circle cx="64" cy="42" r="2" fill="#f2f2f2"/></svg>`;
+    if (k === "cake") return `<svg viewBox="0 0 120 80">${sh}<ellipse cx="60" cy="66" rx="48" ry="7" fill="#fff"/><path d="M22 34h76v26c0 4-17 7-38 7s-38-3-38-7z" fill="#3a1f14"/><path d="M22 34h22v32c-13-1-22-3-22-6z" fill="#000" opacity=".15"/><ellipse cx="60" cy="34" rx="38" ry="8" fill="#5c3120"/><path d="M30 34c6 6 10-2 16 4s10-4 16 2 10-4 16 2 8-2 12-4" fill="none" stroke="#2a150d" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="30" r="3" fill="#fff"/></svg>`;
+    if (k === "cookie") return `<svg viewBox="0 0 120 80">${sh}<circle cx="44" cy="44" r="26" fill="#e8b874"/><circle cx="80" cy="40" r="22" fill="#f0c587"/><circle cx="36" cy="38" r="4" fill="#3a1f14"/><circle cx="50" cy="52" r="4" fill="#3a1f14"/><circle cx="46" cy="32" r="3" fill="#3a1f14"/><circle cx="76" cy="34" r="3.5" fill="#3a1f14"/><circle cx="86" cy="46" r="3.5" fill="#3a1f14"/><circle cx="30" cy="52" r="3" fill="#3a1f14"/></svg>`;
+    if (k === "crepe") return `<svg viewBox="0 0 120 80">${sh}<ellipse cx="60" cy="66" rx="46" ry="7" fill="#fff"/><ellipse cx="60" cy="58" rx="36" ry="8" fill="#e9b25a"/><ellipse cx="60" cy="52" rx="36" ry="8" fill="#f2c875"/><ellipse cx="60" cy="46" rx="36" ry="8" fill="#e9b25a"/><ellipse cx="60" cy="40" rx="36" ry="8" fill="#f6d48c"/><path d="M48 38c6 4 18 4 24 0l-4 12c-6 2-12 2-16 0z" fill="#8a3b12"/><rect x="54" y="28" width="12" height="9" rx="2" fill="#fff6d6"/></svg>`;
+    if (k === "dough") return `<svg viewBox="0 0 120 80">${sh}<ellipse cx="46" cy="50" rx="30" ry="18" fill="#f6e6c4"/><ellipse cx="40" cy="44" rx="16" ry="7" fill="#fff" opacity=".6"/><rect x="58" y="22" width="54" height="12" rx="6" fill="#d9a35c" transform="rotate(-20 85 28)"/><rect x="52" y="34" width="12" height="7" rx="3.5" fill="#a86f2e" transform="rotate(-20 58 37)"/><rect x="106" y="14" width="12" height="7" rx="3.5" fill="#a86f2e" transform="rotate(-20 112 17)"/></svg>`;
+    if (k === "roll") return `<svg viewBox="0 0 120 80">${sh}<circle cx="60" cy="42" r="28" fill="#e4a854"/><path d="M60 42m-4 0a4 4 0 1 1 8 0a9 9 0 1 1-18 0a14 14 0 1 1 28 0a19 19 0 1 1-38 0a23 23 0 0 1 3-11" fill="none" stroke="#fff2cf" stroke-width="5" stroke-linecap="round"/></svg>`;
+    return `<svg viewBox="0 0 120 80">${sh}<path d="M20 36c0 18 16 30 40 30s40-12 40-30z" fill="#fff"/><path d="M20 36c0 18 16 30 40 30V36z" fill="#000" opacity=".08"/><ellipse cx="60" cy="36" rx="40" ry="8" fill="#8a5432"/><circle cx="46" cy="35" r="5" fill="#c9a07a"/><circle cx="66" cy="37" r="4" fill="#c9a07a"/><path d="M84 32l24-22" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`;
+  };
+  var fmt = function fmt(x) {
+    var r;
+    if (x >= 50) r = Math.round(x / 5) * 5;else if (x >= 10) r = Math.round(x);else r = Math.round(x * 10) / 10;
+    var f = r % 1;
+    if (r < 10 && Math.abs(f - .5) < .01) return (Math.floor(r) ? Math.floor(r) + " " : "") + "½";
+    return String(r).replace(".", ",");
+  };
+  var sc = function sc(s, k) {
+    return s.replace(/\{([\d.]+)(?:-([\d.]+))?\}/g, function (_, a, b) {
+      return b ? fmt(a * k) + " à " + fmt(b * k) : fmt(a * k);
+    });
+  };
+  var plain = function plain(s) {
+    return sc(s, 1);
+  };
+  var dur = function dur(m) {
+    return m >= 60 ? Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") : m + " min";
+  };
+  var tm = function tm(x) {
+    return x.mt || (x.m ? dur(x.m) : "");
+  };
+  var un = function un(x) {
+    return x.u || "pers.";
+  };
+  var cats = ["Toutes", "Rapide", "Favoris", "Recette de famille", "Sauces", "Soupes", "Pâtes", "Au four", "Poêlées", "Mijotés", "Bases", "Desserts", "Goûter", "Thermomix"];
+  $("#chips").innerHTML = cats.map(function (c) {
+    return `<button class="chip" type="button" data-c="${c}" aria-pressed="${c === filt}">${c}</button>`;
+  }).join("");
+  function list() {
+    var q = $("#q").value.trim().toLowerCase();
+    var r = R.filter(function (x) {
+      var okc = filt === "Toutes" || x.c === filt || x.tg.includes(filt) || filt === "Favoris" && favs.includes(x.id) || filt === "Rapide" && x.m <= 30;
+      var hay = (x.t + " " + x.s + " " + x.c + " " + x.tg.join(" ") + " " + x.ing.join(" ")).toLowerCase();
+      return okc && (!q || hay.includes(q));
+    });
+    $("#grid").innerHTML = r.map(function (x) {
+      return `<button class="rc" type="button" data-id="${x.id}"><div class="pic" style="background:${x.col}">${dish(x.k)}${favs.includes(x.id) ? '<span class="fav" aria-label="Favori">★</span>' : ""}</div><div class="txt"><h3>${esc(x.t)}</h3><div class="sub">${esc(x.s)}</div><div class="meta">${tm(x) ? `<span><b>${tm(x)}</b></span>` : ""}${x.b ? `<span><b>${x.b}</b> ${un(x)}</span>` : ""}${x.tg.map(function (t) {
+        return `<span class="tag">${t}</span>`;
+      }).join("")}</div></div></button>`;
+    }).join("");
+    $("#empty").hidden = r.length > 0;
+  }
+  function show() {
+    var id = location.hash.replace(/^#r-/, "");
+    cur = R.find(function (x) {
+      return "#r-" + x.id === location.hash;
+    });
+    $("#home").hidden = $("#home-head").hidden = !!cur;
+    $("#recipe").hidden = !cur;
+    if (!cur) {
+      list();
+      return;
+    }
+    n = cur.b;
+    $("#rhead").style.background = cur.col;
+    $("#rt").textContent = cur.t;
+    $("#rs").textContent = cur.s;
+    $("#ri").textContent = cur.i;
+    $("#rm").innerHTML = (tm(cur) ? `<span><b>${tm(cur)}</b>${cur.mt ? "" : " en tout"}</span>` : "") + `<span>${cur.c}</span>` + cur.tg.map(function (t) {
+      return `<span>${t}</span>`;
+    }).join("");
+    $("#unit").textContent = un(cur);
+    $("#src").textContent = cur.src ? "Source : " + cur.src : "";
+    $("#rpic").innerHTML = dish(cur.k);
+    favBtn();
+    $("#serv").hidden = !cur.b;
+    $("#inote").textContent = cur.b || cur.ing.some(function (x) {
+      return x.includes("{");
+    }) ? "Touchez un ingrédient pour le cocher." : "Ingrédients clés, à doser selon la taille de la tablée. Touchez pour cocher.";
+    ings();
+    $("#steps").innerHTML = cur.st.map(function (s) {
+      return s.startsWith("# ") ? `<li class="g">${esc(s.slice(2))}</li>` : `<li class="s"><button type="button"><span><b>${esc(s.split("|")[0])}</b>${esc(s.split("|")[1])}</span></button></li>`;
+    }).join("");
+    $("#ex").innerHTML = cur.ex.map(function (_ref) {
+      var _ref2 = _slicedToArray(_ref, 2),
+        h = _ref2[0],
+        l = _ref2[1];
+      return `<div><h3>${esc(h)}</h3><ul>${l.map(function (t) {
+        return `<li>${esc(t)}</li>`;
+      }).join("")}</ul></div>`;
+    }).join("");
+    $("#exb").hidden = !cur.ex.length;
+    document.title = cur.t + " · Les recettes de la famille";
+    scrollTo(0, 0);
+  }
+  function ings() {
+    var k = cur.b ? n / cur.b : 1;
+    $("#n").textContent = n;
+    $("#ing").innerHTML = cur.ing.map(function (s) {
+      return s.startsWith("# ") ? `<li class="g">${esc(s.slice(2))}</li>` : `<li><button type="button">${esc(cur.b ? sc(s, k) : plain(s))}</button></li>`;
+    }).join("");
+  }
+  function favBtn() {
+    $("#fav").textContent = favs.includes(cur.id) ? "★ Dans nos favoris" : "☆ Ajouter aux favoris";
+  }
+  function toast(t) {
+    var e = $("#toast");
+    e.textContent = t;
+    e.hidden = false;
+    clearTimeout(toast.h);
+    toast.h = setTimeout(function () {
+      return e.hidden = true;
+    }, 2200);
+  }
+  var tLeft = 0,
+    tId = null,
+    ac = null;
+  function beep() {
+    try {
+      if (!ac) return;
+      [0, .35, .7].forEach(function (d) {
+        var o = ac.createOscillator(),
+          g = ac.createGain();
+        o.frequency.value = 880;
+        g.gain.value = .25;
+        o.connect(g).connect(ac.destination);
+        o.start(ac.currentTime + d);
+        o.stop(ac.currentTime + d + .25);
+      });
+    } catch (e) {}
+  }
+  function stopT() {
+    clearInterval(tId);
+    tId = null;
+  }
+  function rStep() {
+    var _flat$step$split = flat[step].split("|"),
+      _flat$step$split2 = _slicedToArray(_flat$step$split, 2),
+      h = _flat$step$split2[0],
+      p = _flat$step$split2[1];
+    $("#cmt").textContent = cur.t;
+    $("#cmk").textContent = `Étape ${step + 1} sur ${flat.length}`;
+    $("#cmh").textContent = h;
+    $("#cmp").textContent = p;
+    $("#pv").disabled = step === 0;
+    $("#nx").textContent = step === flat.length - 1 ? "Terminé" : "Suivant →";
+    stopT();
+    var m = p.match(/(\d+)(?:\s*à\s*(\d+))?\s*min/);
+    $("#tm").innerHTML = m ? `<button type="button" id="tgo" data-m="${m[2] || m[1]}">Minuteur ${m[2] || m[1]} min</button><output id="tout"></output>` : "";
+  }
+  function openCook() {
+    flat = cur.st.filter(function (s) {
+      return !s.startsWith("# ");
+    });
+    step = 0;
+    $("#cm").hidden = false;
+    document.body.style.overflow = "hidden";
+    rStep();
+    $("#nx").focus();
+  }
+  function closeCook() {
+    stopT();
+    $("#cm").hidden = true;
+    document.body.style.overflow = "";
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var ch = t.closest(".chip");
+    if (ch) {
+      filt = ch.dataset.c;
+      document.querySelectorAll(".chip").forEach(function (b) {
+        return b.setAttribute("aria-pressed", b === ch);
+      });
+      list();
+      return;
+    }
+    var rc = t.closest(".rc");
+    if (rc) {
+      location.hash = "r-" + rc.dataset.id;
+      return;
+    }
+    var ib = t.closest("#ing button, #steps button");
+    if (ib) {
+      ib.classList.toggle("on");
+      return;
+    }
+    if (t.id === "minus" && n > 1) {
+      n--;
+      ings();
+    }
+    if (t.id === "plus" && n < 20) {
+      n++;
+      ings();
+    }
+    if (t.id === "fav") {
+      favs = favs.includes(cur.id) ? favs.filter(function (x) {
+        return x !== cur.id;
+      }) : [].concat(_toConsumableArray(favs), [cur.id]);
+      save("lc-favs", favs);
+      favBtn();
+    }
+    if (t.id === "copy") {
+      var k = cur.b ? n / cur.b : 1;
+      var txt = cur.t + (cur.b ? ` (${n} ${un(cur)})` : "") + "\n" + cur.ing.filter(function (s) {
+        return !s.startsWith("# ");
+      }).map(function (s) {
+        return "- " + (cur.b ? sc(s, k) : plain(s));
+      }).join("\n");
+      var ok = function ok() {
+        return toast("Liste copiée, prête à coller");
+      };
+      var old = function old() {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "0";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, txt.length);
+          var r = document.execCommand("copy");
+          document.body.removeChild(ta);
+          r ? ok() : toast("Copie impossible sur cet appareil");
+        } catch (err) {
+          toast("Copie impossible sur cet appareil");
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, old);else old();
+    }
+    if (t.id === "cook") openCook();
+    if (t.id === "cmx") closeCook();
+    if (t.id === "pv" && step > 0) {
+      step--;
+      rStep();
+    }
+    if (t.id === "nx") {
+      if (step < flat.length - 1) {
+        step++;
+        rStep();
+      } else closeCook();
+    }
+    if (t.id === "tgo") {
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        ac.resume();
+      } catch (err) {}
+      if (tId) {
+        stopT();
+        t.textContent = `Minuteur ${t.dataset.m} min`;
+        return;
+      }
+      tLeft = t.dataset.m * 60;
+      var o = $("#tout");
+      o.classList.remove("end");
+      var tick = function tick() {
+        o.textContent = Math.floor(tLeft / 60) + ":" + String(tLeft % 60).padStart(2, "0");
+        if (tLeft <= 0) {
+          stopT();
+          o.textContent = "C’est prêt !";
+          o.classList.add("end");
+          t.textContent = "Relancer";
+          beep();
+          return;
+        }
+        tLeft--;
+      };
+      tick();
+      tId = setInterval(tick, 1000);
+      t.textContent = "Arrêter";
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if ($("#cm").hidden) return;
+    if (e.key === "Escape") closeCook();
+    if (e.key === "ArrowRight" && step < flat.length - 1) {
+      step++;
+      rStep();
+    }
+    if (e.key === "ArrowLeft" && step > 0) {
+      step--;
+      rStep();
+    }
+  });
+  $("#q").addEventListener("input", list);
+  addEventListener("hashchange", show);
+  show();
+})();
 </script>
 </body>
 </html>
